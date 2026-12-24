@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>January 2027 referral campaign on the dashboard</title>
+<meta name="claude:search" content="Preview of the Skydo January 2027 referral campaign as it appears on the exporter dashboard. Three views to switch between: home page, referral page on desktop, and referral page on a phone. Each view is the real dashboard page rendered with the final campaign banners, gift cards and copy, shown in a browser or phone frame.">
+<style>
+  :root { --ink:#182453; --quiet:#5b668c; --line:#d9def0; --bg:#f3f5fb; --accent:#283C8B; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; }
+  body { font-family:Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); display:flex; flex-direction:column; }
+  header { padding:14px 20px 12px; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; border-bottom:1px solid var(--line); background:#fff; }
+  h1 { font-size:17px; font-weight:800; margin:0; flex:1 1 260px; text-wrap:balance; }
+  .tabs { display:flex; gap:4px; background:var(--bg); padding:4px; border-radius:10px; }
+  .tabs button { font:inherit; font-weight:600; font-size:14px; color:var(--quiet); background:none; border:0; padding:7px 14px; border-radius:7px; cursor:pointer; white-space:nowrap; }
+  .tabs button[aria-selected="true"] { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(24,36,83,.18); }
+  .tabs button:focus-visible, .replay:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .replay { font:inherit; font-size:13px; font-weight:600; color:var(--accent); background:none; border:1px solid var(--line); border-radius:8px; padding:6px 12px; cursor:pointer; }
+  .note { font-size:13px; color:var(--quiet); padding:8px 20px; margin:0; }
+  main { flex:1; min-height:0; padding:0 20px 20px; display:flex; justify-content:center; }
+  .stage { position:relative; width:100%; min-height:0; }
+  .frame { position:absolute; left:50%; top:0; transform-origin:top center; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:0 8px 30px rgba(24,36,83,.10); }
+  .frame.phone { border-radius:34px; border:9px solid #10183a; }
+  iframe { display:block; border:0; width:100%; height:100%; background:#fff; }
+  @media (max-width:560px) { h1 { font-size:15px; } .tabs button { padding:7px 10px; font-size:13px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>January 2027 referral campaign on the dashboard</h1>
+  <div class="tabs" role="tablist" aria-label="View">
+    <button role="tab" data-view="home">Home page</button>
+    <button role="tab" data-view="referral">Referral page</button>
+    <button role="tab" data-view="referral-phone">Referral page, phone</button>
+  </div>
+  <button class="replay" id="replay" type="button">Play banner again</button>
+</header>
+<p class="note" id="note"></p>
+<main><div class="stage" id="stage"><div class="frame" id="frame"><iframe id="view" title="Dashboard preview"></iframe></div></div></main>
+<script>
+  const VIEWS = {
+    "home": { file: "home.html", w: 1440, h: 900, phone: false,
+      note: "Real dashboard home page with the January files. The banner plays once, then stays still. Scroll inside the frame. Sample account, so the rest of the page shows the new-user guide." },
+    "referral": { file: "referral.html", w: 1440, h: 900, phone: false,
+      note: "Real referral page: banner, the four gifts, the side menu card and the rest of the page. Scroll inside the frame." },
+    "referral-phone": { file: "referral-mobile.html", w: 375, h: 812, phone: true,
+      note: "Real referral page at phone width. The small picture in the top bar is the campaign icon; the phone pills are not shown because they need a code change." },
+  };
+  const frame = document.getElementById("frame"), view = document.getElementById("view"), stage = document.getElementById("stage");
+  const tabs = [...document.querySelectorAll(".tabs button")];
+  let current = "home";
+  function fit() {
+    const v = VIEWS[current], pad = v.phone ? 18 : 2;
+    const s = Math.min((stage.clientWidth - pad) / (v.w + pad), (stage.clientHeight - pad) / (v.h + pad), 1);
+    frame.style.width = v.w + (v.phone ? 18 : 2) + "px";
+    frame.style.height = v.h + (v.phone ? 18 : 2) + "px";
+    frame.style.transform = `translateX(-50%) scale(${s})`;
+  }
+  function show(name, reload) {
+    if (!VIEWS[name]) name = "home";
+    const changed = name !== current || reload || !view.getAttribute("src");
+    current = name;
+    const v = VIEWS[name];
+    tabs.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === name)));
+    frame.classList.toggle("phone", v.phone);
+    document.getElementById("note").textContent = v.note;
+    document.getElementById("replay").hidden = name !== "home";
+    fit();
+    if (changed) view.src = v.file + "?t=" + Date.now();
+  }
+  tabs.forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.view; show(b.dataset.view); }));
+  document.getElementById("replay").addEventListener("click", () => show("home", true));
+  addEventListener("hashchange", () => show(location.hash.slice(1)));
+  addEventListener("resize", fit);
+  show(location.hash.slice(1) || "home", true);
+</script>
+</body>
+</html>
